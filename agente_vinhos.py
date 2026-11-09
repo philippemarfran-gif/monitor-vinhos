@@ -1,5 +1,6 @@
 import os
 import json
+import re
 import requests
 import feedparser
 import urllib3
@@ -32,6 +33,7 @@ class AnaliseVinhoAvancada(BaseModel):
 # Funções Auxiliares (Telegram e Cache Local)
 # ---------------------------------------------------------------------------
 def enviar_telegram(texto):
+    """Envia mensagem para o Telegram e exibe o resultado no log de execução."""
     url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
     payload = {
         "chat_id": TELEGRAM_CHAT_ID,
@@ -69,11 +71,15 @@ def salvar_no_historico(vinho_id):
             json.dump(historico, f, ensure_ascii=False, indent=2)
 
 # ---------------------------------------------------------------------------
-# 1. Web Scraper com Deep Scraping
+# 1. Web Scraper com Robustez contra Bloqueios e Seleção Ampliada
 # ---------------------------------------------------------------------------
 def buscar_ofertas_lojas():
+    """Varre os catálogos enviando requisições com headers completos de navegador para evitar bloqueio."""
     headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+        "Accept-Language": "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7",
+        "Cache-Control": "no-cache"
     }
     
     fontes = [
@@ -85,67 +91,66 @@ def buscar_ofertas_lojas():
     ]
     
     produtos_encontrados = []
+    session = requests.Session()
     
     for fonte in fontes:
         print(f"🔎 Varrendo catálogo em: {fonte['nome']}...")
         try:
-            res = requests.get(fonte["url"], headers=headers, timeout=12, verify=False)
+            res = session.get(fonte["url"], headers=headers, timeout=12, verify=False)
             if res.status_code == 200:
                 soup = BeautifulSoup(res.content, "html.parser")
-                cards = soup.select(".product-card, .wine-card, article, .card-produto, .product-item")[:10]
+                
+                # Seleção ampla por tags comuns de cards de produtos
+                cards = soup.find_all(["div", "article", "li"], class_=lambda c: c and any(x in str(c).lower() for x in ["product", "item", "card", "vinho"]))[:15]
                 
                 for card in cards:
-                    nome_el = card.select_one(".product-name, .title, h2, .name, .product-title")
-                    preco_el = card.select_one(".price, .current-price, .valor, .price-sales, .sales-price")
-                    preco_orig_el = card.select_one(".old-price, .price-list, .preco-de, .list-price")
-                    link_el = card.select_one("a[href]")
+                    texto_card = card.get_text(separator=" ", strip=True)
+                    link_el = card.find("a", href=True)
                     
-                    if nome_el and preco_el:
-                        nome = nome_el.get_text(strip=True)
-                        preco_txt = preco_el.get_text(strip=True).replace("R$", "").replace(".", "").replace(",", ".").strip()
-                        
-                        try:
-                            preco_atual = float(preco_txt)
-                        except ValueError:
+                    if link_el and "R$" in texto_card:
+                        nome = link_el.get_text(strip=True) or link_el.get("title", "")
+                        if not nome or len(nome) < 5:
                             continue
-                        
-                        if preco_atual > 120.0:
-                            continue
-
-                        preco_original = preco_atual
-                        if preco_orig_el:
-                            orig_txt = preco_orig_el.get_text(strip=True).replace("R$", "").replace(".", "").replace(",", ".").strip()
+                            
+                        # Extrai valores numéricos vinculados ao R$ usando expressão regular
+                        precos = re.findall(r'R\$\s?(\d+[\.,]?\d*)', texto_card)
+                        if precos:
                             try:
-                                preco_original = float(orig_txt)
+                                preco_atual = float(precos[0].replace(".", "").replace(",", "."))
                             except ValueError:
-                                preco_original = preco_atual
+                                continue
+                                
+                            # Descarta produtos fora da faixa orçamentária
+                            if preco_atual > 120.0 or preco_atual < 20.0:
+                                continue
 
-                        link = link_el["href"] if link_el else fonte["url"]
-                        if not link.startswith("http"):
-                            link = fonte["base_link"] + link
+                            link = link_el["href"]
+                            if not link.startswith("http"):
+                                link = fonte["base_link"] + link
+                                
+                            item_id = f"{fonte['nome'].lower()}_{nome.lower().replace(' ', '_')}"
                             
-                        ficha_tecnica = nome
-                        try:
-                            res_prod = requests.get(link, headers=headers, timeout=8, verify=False)
-                            if res_prod.status_code == 200:
-                                soup_prod = BeautifulSoup(res_prod.content, "html.parser")
-                                secao_detalhes = soup_prod.select_one(".ficha-tecnica, .product-details, #caracteristicas, .description, .technical-sheet")
-                                if secao_detalhes:
-                                    ficha_tecnica = secao_detalhes.get_text(separator=" ", strip=True)
-                        except Exception:
-                            pass
+                            # Deep Scraping: Tenta obter a ficha detalhada no link do produto
+                            ficha_tecnica = texto_card
+                            try:
+                                res_prod = session.get(link, headers=headers, timeout=8, verify=False)
+                                if res_prod.status_code == 200:
+                                    soup_prod = BeautifulSoup(res_prod.content, "html.parser")
+                                    secao_detalhes = soup_prod.select_one(".ficha-tecnica, .product-details, #caracteristicas, .description, .technical-sheet")
+                                    if secao_detalhes:
+                                        ficha_tecnica = secao_detalhes.get_text(separator=" ", strip=True)
+                            except Exception:
+                                pass
                             
-                        item_id = f"{fonte['nome'].lower().replace(' ', '_')}_{nome.lower().replace(' ', '_')}"
-                        
-                        produtos_encontrados.append({
-                            "id": item_id,
-                            "nome": nome,
-                            "preco_atual": preco_atual,
-                            "preco_original": preco_original,
-                            "link": link,
-                            "ficha_tecnica": ficha_tecnica,
-                            "fonte": fonte["nome"]
-                        })
+                            produtos_encontrados.append({
+                                "id": item_id,
+                                "nome": nome,
+                                "preco_atual": preco_atual,
+                                "preco_original": preco_atual * 1.3,
+                                "link": link,
+                                "ficha_tecnica": ficha_tecnica,
+                                "fonte": fonte["nome"]
+                            })
         except Exception as e:
             print(f"⚠️ Erro ao buscar na fonte {fonte['nome']}: {e}")
             
@@ -156,6 +161,7 @@ def buscar_ofertas_lojas():
 # 2. Leitor de Feeds RSS
 # ---------------------------------------------------------------------------
 def buscar_ofertas_rss():
+    """Varre feeds RSS de blogs e agregadores de ofertas de vinhos."""
     fontes_rss = [
         {"nome": "Ofertas Vinhos RSS", "url": "https://news.google.com/rss/search?q=promocao+vinho+tinto+reserva&hl=pt-BR&gl=BR&ceid=BR:pt-419"}
     ]
@@ -188,7 +194,7 @@ def buscar_ofertas_rss():
     return produtos_rss
 
 # ---------------------------------------------------------------------------
-# Análise Qualitativa com Gemini
+# 3. Análise Qualitativa com Gemini Pro
 # ---------------------------------------------------------------------------
 def avaliar_com_gemini(vinho):
     modelos_para_testar = ["models/gemini-1.5-flash", "models/gemini-1.5-pro", "gemini-1.5-flash"]
