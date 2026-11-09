@@ -2,9 +2,13 @@ import os
 import json
 import requests
 import feedparser
+import urllib3
 from bs4 import BeautifulSoup
 import google.generativeai as genai
 from pydantic import BaseModel, Field
+
+# Desativa avisos de SSL no log do GitHub
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 # ---------------------------------------------------------------------------
 # Configurações de API e Variáveis de Ambiente
@@ -28,7 +32,6 @@ class AnaliseVinhoAvancada(BaseModel):
 # Funções Auxiliares (Telegram e Cache Local)
 # ---------------------------------------------------------------------------
 def enviar_telegram(texto):
-    """Envia mensagem para o Telegram e exibe o resultado no log de execução."""
     url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
     payload = {
         "chat_id": TELEGRAM_CHAT_ID,
@@ -66,10 +69,9 @@ def salvar_no_historico(vinho_id):
             json.dump(historico, f, ensure_ascii=False, indent=2)
 
 # ---------------------------------------------------------------------------
-# 1. Web Scraper com Deep Scraping (Melhoria A)
+# 1. Web Scraper com Deep Scraping
 # ---------------------------------------------------------------------------
 def buscar_ofertas_lojas():
-    """Varre os catálogos dos e-commerces e faz Deep Scraping na página do produto."""
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
     }
@@ -151,10 +153,9 @@ def buscar_ofertas_lojas():
     return produtos_encontrados
 
 # ---------------------------------------------------------------------------
-# 2. Leitor de Feeds RSS (Melhoria B)
+# 2. Leitor de Feeds RSS
 # ---------------------------------------------------------------------------
 def buscar_ofertas_rss():
-    """Varre feeds RSS de blogs e canais de ofertas especializados em gastronomia/vinhos."""
     fontes_rss = [
         {"nome": "Ofertas Vinhos RSS", "url": "https://news.google.com/rss/search?q=promocao+vinho+tinto+reserva&hl=pt-BR&gl=BR&ceid=BR:pt-419"}
     ]
@@ -187,11 +188,11 @@ def buscar_ofertas_rss():
     return produtos_rss
 
 # ---------------------------------------------------------------------------
-# Análise Qualitativa com Gemini (Corrigido para gemini-1.5-flash / gemini-2.0-flash)
+# Análise Qualitativa com Gemini
 # ---------------------------------------------------------------------------
 def avaliar_com_gemini(vinho):
-    # Modelo atualizado compatível com a API v1beta
-    model = genai.GenerativeModel("gemini-1.5-flash")
+    modelos_para_testar = ["models/gemini-1.5-flash", "models/gemini-1.5-pro", "gemini-1.5-flash"]
+    
     prompt = f"""
     Você é um sommelier técnico. Avalie se o vinho abaixo é uma OPORTUNIDADE REAL de Vinho Tinto de Guarda/Estruturado.
 
@@ -207,19 +208,25 @@ def avaliar_com_gemini(vinho):
     - Preço Original / De Lista: R$ {vinho.get('preco_original', 'Não informado')}
     - Ficha Técnica: {vinho['ficha_tecnica']}
     """
-    try:
-        res = model.generate_content(
-            prompt,
-            generation_config=genai.GenerationConfig(
-                response_mime_type="application/json",
-                response_schema=AnaliseVinhoAvancada,
-                temperature=0.1
+    
+    for nome_modelo in modelos_para_testar:
+        try:
+            model = genai.GenerativeModel(nome_modelo)
+            res = model.generate_content(
+                prompt,
+                generation_config=genai.GenerationConfig(
+                    response_mime_type="application/json",
+                    response_schema=AnaliseVinhoAvancada,
+                    temperature=0.1
+                )
             )
-        )
-        return json.loads(res.text)
-    except Exception as e:
-        print(f"Erro na análise do Gemini: {e}")
-        return None
+            return json.loads(res.text)
+        except Exception as e:
+            if "404" in str(e):
+                continue
+            print(f"Erro na análise do Gemini ({nome_modelo}): {e}")
+            return None
+    return None
 
 # ---------------------------------------------------------------------------
 # Execução Principal do Agente
