@@ -79,10 +79,7 @@ def buscar_ofertas_lojas():
         {"nome": "Wine.com.br", "url": "https://www.wine.com.br/vinhos/cVINHOS-tTINTO-p1.html", "base_link": "https://www.wine.com.br"},
         {"nome": "Divvino", "url": "https://www.divvino.com.br/vinhos/tinto", "base_link": "https://www.divvino.com.br"},
         {"nome": "Mistral", "url": "https://www.mistral.com.br/categorias/promocao", "base_link": "https://www.mistral.com.br"},
-        {"nome": "Grand Cru", "url": "https://www.grandcru.com.br/vinhos/tinto", "base_link": "https://www.grandcru.com.br"},
-        {"nome": "Sonoma Market", "url": "https://sonoma.com.br/colecoes/vinhos-tintos", "base_link": "https://sonoma.com.br"},
-        {"nome": "Boutique do Vinho", "url": "https://www.boutiquedovinho.com.br/vinhos/tintos", "base_link": "https://www.boutiquedovinho.com.br"},
-        {"nome": "Vinho Fácil", "url": "https://www.vinhofacil.com.br/vinhos/tintos", "base_link": "https://www.vinhofacil.com.br"}
+        {"nome": "Grand Cru", "url": "https://www.grandcru.com.br/vinhos/tinto", "base_link": "https://www.grandcru.com.br"}
     ]
     
     produtos_encontrados = []
@@ -90,7 +87,7 @@ def buscar_ofertas_lojas():
     for fonte in fontes:
         print(f"🔎 Varrendo catálogo em: {fonte['nome']}...")
         try:
-            res = requests.get(fonte["url"], headers=headers, timeout=12)
+            res = requests.get(fonte["url"], headers=headers, timeout=12, verify=False)
             if res.status_code == 200:
                 soup = BeautifulSoup(res.content, "html.parser")
                 cards = soup.select(".product-card, .wine-card, article, .card-produto, .product-item")[:10]
@@ -110,7 +107,6 @@ def buscar_ofertas_lojas():
                         except ValueError:
                             continue
                         
-                        # Pré-filtro de preço
                         if preco_atual > 120.0:
                             continue
 
@@ -126,10 +122,9 @@ def buscar_ofertas_lojas():
                         if not link.startswith("http"):
                             link = fonte["base_link"] + link
                             
-                        # DEEP SCRAPING: Acessa a página individual para pegar a ficha detalhada
                         ficha_tecnica = nome
                         try:
-                            res_prod = requests.get(link, headers=headers, timeout=8)
+                            res_prod = requests.get(link, headers=headers, timeout=8, verify=False)
                             if res_prod.status_code == 200:
                                 soup_prod = BeautifulSoup(res_prod.content, "html.parser")
                                 secao_detalhes = soup_prod.select_one(".ficha-tecnica, .product-details, #caracteristicas, .description, .technical-sheet")
@@ -161,7 +156,6 @@ def buscar_ofertas_lojas():
 def buscar_ofertas_rss():
     """Varre feeds RSS de blogs e canais de ofertas especializados em gastronomia/vinhos."""
     fontes_rss = [
-        # Adicione URLs de feeds RSS de sua preferência
         {"nome": "Ofertas Vinhos RSS", "url": "https://news.google.com/rss/search?q=promocao+vinho+tinto+reserva&hl=pt-BR&gl=BR&ceid=BR:pt-419"}
     ]
     
@@ -180,7 +174,7 @@ def buscar_ofertas_rss():
                 produtos_rss.append({
                     "id": str(item_id),
                     "nome": titulo,
-                    "preco_atual": 0.0, # Preço será deduzido pelo Gemini durante a análise da ficha
+                    "preco_atual": 0.0,
                     "preco_original": 0.0,
                     "link": link,
                     "ficha_tecnica": f"{titulo} - {descricao}",
@@ -193,10 +187,11 @@ def buscar_ofertas_rss():
     return produtos_rss
 
 # ---------------------------------------------------------------------------
-# Análise Qualitativa com Gemini Pro
+# Análise Qualitativa com Gemini (Corrigido para gemini-1.5-flash / gemini-2.0-flash)
 # ---------------------------------------------------------------------------
 def avaliar_com_gemini(vinho):
-    model = genai.GenerativeModel("gemini-1.5-pro")
+    # Modelo atualizado compatível com a API v1beta
+    model = genai.GenerativeModel("gemini-1.5-flash")
     prompt = f"""
     Você é um sommelier técnico. Avalie se o vinho abaixo é uma OPORTUNIDADE REAL de Vinho Tinto de Guarda/Estruturado.
 
@@ -233,7 +228,6 @@ def executar_agente():
     print("🚀 Iniciando verificação automatizada do Agente de Vinhos...")
     historico = carregar_historico()
     
-    # Mensagem enviada APENAS no primeiro acesso da história do bot
     if "primeiro_acesso_concluido" not in historico:
         msg_boas_vindas = (
             "🍷 *Agente de Vinhos Conectado com Sucesso!*\n\n"
@@ -243,11 +237,9 @@ def executar_agente():
         if enviar_telegram(msg_boas_vindas):
             salvar_no_historico("primeiro_acesso_concluido")
 
-    # Coleta de produtos via Scraping (com Deep Scraping) + Feeds RSS
     ofertas = buscar_ofertas_lojas() + buscar_ofertas_rss()
 
     for item in ofertas:
-        # Se o item já foi notificado ou tem preço de tabela conhecido > R$ 120, pula
         if item["id"] in historico or (item["preco_atual"] > 0 and item["preco_atual"] > 120.0):
             continue
 
