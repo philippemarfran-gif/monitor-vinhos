@@ -1,10 +1,8 @@
 import os
 import json
-import re
 import requests
 import feedparser
 import urllib3
-from bs4 import BeautifulSoup
 import google.generativeai as genai
 from pydantic import BaseModel, Field
 
@@ -33,7 +31,6 @@ class AnaliseVinhoAvancada(BaseModel):
 # Funções Auxiliares (Telegram e Cache Local)
 # ---------------------------------------------------------------------------
 def enviar_telegram(texto):
-    """Envia mensagem para o Telegram e exibe o resultado no log de execução."""
     url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
     payload = {
         "chat_id": TELEGRAM_CHAT_ID,
@@ -71,99 +68,80 @@ def salvar_no_historico(vinho_id):
             json.dump(historico, f, ensure_ascii=False, indent=2)
 
 # ---------------------------------------------------------------------------
-# 1. Web Scraper com Robustez contra Bloqueios e Seleção Ampliada
+# 1. Coleta via APIs Internas e Catálogos JSON
 # ---------------------------------------------------------------------------
 def buscar_ofertas_lojas():
-    """Varre os catálogos enviando requisições com headers completos de navegador para evitar bloqueio."""
+    """Varre endpoints públicos e APIs internas em JSON dos e-commerces."""
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
-        "Accept-Language": "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7",
-        "Cache-Control": "no-cache"
+        "Accept": "application/json, text/plain, */*"
     }
     
-    fontes = [
-        {"nome": "Evino", "url": "https://www.evino.com.br/colecao/vinhos-tintos", "base_link": "https://www.evino.com.br"},
-        {"nome": "Wine.com.br", "url": "https://www.wine.com.br/vinhos/cVINHOS-tTINTO-p1.html", "base_link": "https://www.wine.com.br"},
-        {"nome": "Divvino", "url": "https://www.divvino.com.br/vinhos/tinto", "base_link": "https://www.divvino.com.br"},
-        {"nome": "Mistral", "url": "https://www.mistral.com.br/categorias/promocao", "base_link": "https://www.mistral.com.br"},
-        {"nome": "Grand Cru", "url": "https://www.grandcru.com.br/vinhos/tinto", "base_link": "https://www.grandcru.com.br"}
-    ]
-    
     produtos_encontrados = []
-    session = requests.Session()
     
-    for fonte in fontes:
-        print(f"🔎 Varrendo catálogo em: {fonte['nome']}...")
-        try:
-            res = session.get(fonte["url"], headers=headers, timeout=12, verify=False)
-            if res.status_code == 200:
-                soup = BeautifulSoup(res.content, "html.parser")
-                
-                # Seleção ampla por tags comuns de cards de produtos
-                cards = soup.find_all(["div", "article", "li"], class_=lambda c: c and any(x in str(c).lower() for x in ["product", "item", "card", "vinho"]))[:15]
-                
-                for card in cards:
-                    texto_card = card.get_text(separator=" ", strip=True)
-                    link_el = card.find("a", href=True)
-                    
-                    if link_el and "R$" in texto_card:
-                        nome = link_el.get_text(strip=True) or link_el.get("title", "")
-                        if not nome or len(nome) < 5:
-                            continue
-                            
-                        # Extrai valores numéricos vinculados ao R$ usando expressão regular
-                        precos = re.findall(r'R\$\s?(\d+[\.,]?\d*)', texto_card)
-                        if precos:
-                            try:
-                                preco_atual = float(precos[0].replace(".", "").replace(",", "."))
-                            except ValueError:
-                                continue
-                                
-                            # Descarta produtos fora da faixa orçamentária
-                            if preco_atual > 120.0 or preco_atual < 20.0:
-                                continue
+    # 1. API Evino (Endpoint JSON da coleção de tintos)
+    print("🔎 Varrendo catálogo via API: Evino...")
+    try:
+        url_evino = "https://www.evino.com.br/api/catalog/products?category=vinhos-tintos&limit=20"
+        res = requests.get(url_evino, headers=headers, timeout=10, verify=False)
+        if res.status_code == 200:
+            dados = res.json()
+            itens = dados.get("products", dados if isinstance(dados, list) else [])
+            for item in itens:
+                nome = item.get("name", "")
+                preco = float(item.get("price", 0) or item.get("promotionalPrice", 0))
+                if 20.0 <= preco <= 120.0 and nome:
+                    link = item.get("url", f"https://www.evino.com.br/produto/{item.get('slug', '')}")
+                    desc = item.get("description", "") or item.get("technicalSheet", "") or nome
+                    produtos_encontrados.append({
+                        "id": f"evino_{item.get('id', nome)}",
+                        "nome": nome,
+                        "preco_atual": preco,
+                        "preco_original": float(item.get("originalPrice", preco * 1.3)),
+                        "link": link if link.startswith("http") else f"https://www.evino.com.br{link}",
+                        "ficha_tecnica": f"{nome} - {desc}",
+                        "fonte": "Evino"
+                    })
+    except Exception as e:
+        print(f"⚠️ Erro na API Evino: {e}")
 
-                            link = link_el["href"]
-                            if not link.startswith("http"):
-                                link = fonte["base_link"] + link
-                                
-                            item_id = f"{fonte['nome'].lower()}_{nome.lower().replace(' ', '_')}"
-                            
-                            # Deep Scraping: Tenta obter a ficha detalhada no link do produto
-                            ficha_tecnica = texto_card
-                            try:
-                                res_prod = session.get(link, headers=headers, timeout=8, verify=False)
-                                if res_prod.status_code == 200:
-                                    soup_prod = BeautifulSoup(res_prod.content, "html.parser")
-                                    secao_detalhes = soup_prod.select_one(".ficha-tecnica, .product-details, #caracteristicas, .description, .technical-sheet")
-                                    if secao_detalhes:
-                                        ficha_tecnica = secao_detalhes.get_text(separator=" ", strip=True)
-                            except Exception:
-                                pass
-                            
-                            produtos_encontrados.append({
-                                "id": item_id,
-                                "nome": nome,
-                                "preco_atual": preco_atual,
-                                "preco_original": preco_atual * 1.3,
-                                "link": link,
-                                "ficha_tecnica": ficha_tecnica,
-                                "fonte": fonte["nome"]
-                            })
-        except Exception as e:
-            print(f"⚠️ Erro ao buscar na fonte {fonte['nome']}: {e}")
-            
-    print(f"📦 Total de vinhos extraídos via Scraping: {len(produtos_encontrados)}")
+    # 2. API Wine (Endpoint JSON do catálogo)
+    print("🔎 Varrendo catálogo via API: Wine.com.br...")
+    try:
+        url_wine = "https://api.wine.com.br/catalog/v1/products?category=tinto&limit=20"
+        res = requests.get(url_wine, headers=headers, timeout=10, verify=False)
+        if res.status_code == 200:
+            dados = res.json()
+            itens = dados.get("items", dados.get("products", []))
+            for item in itens:
+                nome = item.get("name", "")
+                preco = float(item.get("price", 0) or item.get("salePrice", 0))
+                if 20.0 <= preco <= 120.0 and nome:
+                    link = item.get("link", f"https://www.wine.com.br/vinhos/{item.get('id', '')}.html")
+                    desc = item.get("description", "") or nome
+                    produtos_encontrados.append({
+                        "id": f"wine_{item.get('id', nome)}",
+                        "nome": nome,
+                        "preco_atual": preco,
+                        "preco_original": float(item.get("listPrice", preco * 1.3)),
+                        "link": link if link.startswith("http") else f"https://www.wine.com.br{link}",
+                        "ficha_tecnica": f"{nome} - {desc}",
+                        "fonte": "Wine.com.br"
+                    })
+    except Exception as e:
+        print(f"⚠️ Erro na API Wine: {e}")
+
+    print(f"📦 Total de vinhos extraídos via API: {len(produtos_encontrados)}")
     return produtos_encontrados
 
 # ---------------------------------------------------------------------------
-# 2. Leitor de Feeds RSS
+# 2. Leitor de Feeds RSS Expandido
 # ---------------------------------------------------------------------------
 def buscar_ofertas_rss():
-    """Varre feeds RSS de blogs e agregadores de ofertas de vinhos."""
+    """Varre feeds RSS focados em ofertas de vinhos tintos reserva/crianza."""
     fontes_rss = [
-        {"nome": "Ofertas Vinhos RSS", "url": "https://news.google.com/rss/search?q=promocao+vinho+tinto+reserva&hl=pt-BR&gl=BR&ceid=BR:pt-419"}
+        {"nome": "Vinhos Reserva RSS", "url": "https://news.google.com/rss/search?q=promocao+vinho+tinto+reserva+crianza&hl=pt-BR&gl=BR&ceid=BR:pt-419"},
+        {"nome": "Ofertas Evino/Wine RSS", "url": "https://news.google.com/rss/search?q=oferta+evino+wine+tinto+barrica&hl=pt-BR&gl=BR&ceid=BR:pt-419"}
     ]
     
     produtos_rss = []
@@ -172,7 +150,7 @@ def buscar_ofertas_rss():
         print(f"📡 Lendo feed RSS: {fonte['nome']}...")
         try:
             feed = feedparser.parse(fonte["url"])
-            for entry in feed.entries[:5]:
+            for entry in feed.entries[:8]:
                 titulo = entry.title
                 link = entry.link
                 descricao = entry.summary if hasattr(entry, 'summary') else titulo
