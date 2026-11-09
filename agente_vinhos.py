@@ -5,7 +5,7 @@ import google.generativeai as genai
 from pydantic import BaseModel, Field
 
 # ---------------------------------------------------------------------------
-# Configurações de API das variáveis de ambiente de forma segura
+# Configurações de API
 # ---------------------------------------------------------------------------
 GENAI_API_KEY = os.getenv("GEMINI_API_KEY")
 genai.configure(api_key=GENAI_API_KEY)
@@ -22,6 +22,28 @@ class AnaliseVinhoAvancada(BaseModel):
     pontuacao_ou_critica: str = Field(description="Pontuação de críticos ou 'Não informada'.")
     motivo: str = Field(description="Justificativa do sommelier.")
 
+def enviar_telegram(texto):
+    """Envia mensagem para o Telegram e exibe o resultado no log de execução."""
+    url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
+    payload = {
+        "chat_id": TELEGRAM_CHAT_ID,
+        "text": texto,
+        "parse_mode": "Markdown",
+        "disable_web_page_preview": False
+    }
+    try:
+        response = requests.post(url, json=payload, timeout=10)
+        res_data = response.json()
+        if response.status_code == 200 and res_data.get("ok"):
+            print("✅ Mensagem enviada com SUCESSO no Telegram!")
+            return True
+        else:
+            print(f"❌ ERRO no envio do Telegram (Status {response.status_code}): {res_data}")
+            return False
+    except Exception as e:
+        print(f"❌ ERRO EXCEÇÃO no envio do Telegram: {e}")
+        return False
+
 def carregar_historico():
     if os.path.exists(CACHE_FILE):
         try:
@@ -37,19 +59,6 @@ def salvar_no_historico(vinho_id):
         historico.append(vinho_id)
         with open(CACHE_FILE, "w", encoding="utf-8") as f:
             json.dump(historico, f, ensure_ascii=False, indent=2)
-
-def enviar_telegram(texto):
-    url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
-    payload = {
-        "chat_id": TELEGRAM_CHAT_ID,
-        "text": texto,
-        "parse_mode": "Markdown",
-        "disable_web_page_preview": False
-    }
-    try:
-        requests.post(url, json=payload, timeout=10)
-    except Exception as e:
-        print(f"Erro ao enviar mensagem no Telegram: {e}")
 
 def avaliar_com_gemini(vinho):
     model = genai.GenerativeModel("gemini-1.5-pro")
@@ -83,9 +92,24 @@ def avaliar_com_gemini(vinho):
         return None
 
 def executar_agente():
+    print("🚀 Iniciando verificação do Agente de Vinhos...")
     historico = carregar_historico()
     
-    # Lista de ofertas coletadas das lojas monitoradas
+    # -----------------------------------------------------------------------
+    # TESTE DE PRIMEIRA UTILIZAÇÃO (Envia UMA ÚNICA VEZ e salva na memória)
+    # -----------------------------------------------------------------------
+    if "primeiro_acesso_concluido" not in historico:
+        msg_boas_vindas = (
+            "🍷 *Agente de Vinhos Conectado com Sucesso!*\n\n"
+            "Seu robô está ativo e configurado. A partir de agora, ele fará varreduras a cada 8 horas "
+            "e enviará alertas *apenas* quando encontrar vinhos tintos (12+ meses barrica real, <= R$120) em promoção real."
+        )
+        if enviar_telegram(msg_boas_vindas):
+            salvar_no_historico("primeiro_acesso_concluido")
+
+    # -----------------------------------------------------------------------
+    # Ofertas para Análise
+    # -----------------------------------------------------------------------
     ofertas = [
         {
             "id": "tomares_crianza_10990",
@@ -99,6 +123,7 @@ def executar_agente():
     ]
 
     for item in ofertas:
+        # Se já foi notificado anteriormente ou ultrapassa o valor limite, ignora
         if item["id"] in historico or item["preco_atual"] > 120.0:
             continue
 
@@ -118,8 +143,8 @@ def executar_agente():
                 f"📝 _Sommelier AI:_ {analise['motivo']}\n\n"
                 f"🔗 [Garantir Garrafa]({item['link']})"
             )
-            enviar_telegram(msg)
-            salvar_no_historico(item["id"])
+            if enviar_telegram(msg):
+                salvar_no_historico(item["id"])
 
 if __name__ == "__main__":
     executar_agente()
