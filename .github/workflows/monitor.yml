@@ -1,0 +1,38 @@
+name: Monitor de Promoções de Vinhos (a cada 8h)
+
+on:
+  schedule:
+    # Executa a cada 8 horas (03:00, 11:00 e 19:00 UTC = 00:00, 08:00 e 16:00 no Horário de Brasília)
+    - cron: '0 3,11,19 * * *'
+  workflow_dispatch: # Permite rodar manualmente a qualquer momento
+
+jobs:
+  executar-agente:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar Código do Repositório
+        uses: actions/checkout@v3
+
+      - name: Configurar Ambiente Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Instalar Bibliotecas Necessárias
+        run: |
+          pip install requests beautifulsoup4 google-generativeai pydantic
+
+      - name: Executar Agente de Vinhos
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python agente_vinhos.py
+
+      - name: Salvar Memória de Vinhos Notificados
+        run: |
+          git config --global user.name 'AgenteVinhosBot'
+          git config --global user.email 'bot@users.noreply.github.com'
+          git add vinhos_notificados.json || true
+          git commit -m "Atualiza historico de vinhos notificados [skip ci]" || true
+          git push || true
