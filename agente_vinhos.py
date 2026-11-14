@@ -6,6 +6,7 @@ import time
 import html
 import hashlib
 import logging
+from concurrent.futures import ThreadPoolExecutor
 
 import requests
 import feedparser
@@ -38,7 +39,10 @@ MAX_ANALISES_POR_EXECUCAO = 30      # limite de chamadas ao Gemini
 MAX_PAGINAS_PRODUTO = 40            # limite de páginas de produto baixadas por execução
 MAX_PAGINAS_LISTAGEM = 3            # páginas de listagem por loja (?page=1,2,3)
 PAUSA_ENTRE_CHAMADAS = 2.0          # segundos entre chamadas ao Gemini
-PAUSA_ENTRE_REQUISICOES = 1.0       # segundos entre requisições às lojas
+PAUSA_ENTRE_REQUISICOES = 0.5       # segundos entre requisições às lojas
+ORCAMENTO_LOJA = 60                 # segundos máximos por loja na coleta
+ORCAMENTO_PAGINAS = 150             # segundos máximos baixando páginas de produto
+LOJAS_EM_PARALELO = 4               # lojas consultadas ao mesmo tempo
 
 # Liga/desliga recursos por variável de ambiente (no workflow ou no código)
 USAR_RSS = os.getenv("USAR_RSS", "false").lower() == "true"
@@ -206,7 +210,7 @@ def get_com_retry(url, tentativas=3, **kwargs):
     """GET com timeout e backoff exponencial."""
     for i in range(tentativas):
         try:
-            r = requests.get(url, headers=HEADERS, timeout=15, **kwargs)
+            r = requests.get(url, headers=HEADERS, timeout=(5, 10), **kwargs)
             if r.status_code in (429, 500, 502, 503, 504):
                 raise requests.HTTPError(f"status {r.status_code}")
             return r
@@ -352,22 +356,35 @@ def _com_pagina(url, n):
 def coletar_loja(loja):
     nome_loja = loja["nome"]
     produtos, vistos = [], set()
+    limite = time.time() + ORCAMENTO_LOJA
+    falhas_seguidas = 0
 
     for caminho in loja["urls"]:
+        if time.time() > limite:
+            log.warning("[%s] tempo máximo da loja atingido; seguindo em frente.", nome_loja)
+            break
+        if falhas_seguidas >= 2:
+            log.warning("[%s] 2 falhas seguidas (sem resposta/bloqueio); pulando a loja.", nome_loja)
+            break
         url_base = caminho if caminho.startswith("http") else loja["base"] + caminho
         achados_url = []
 
         for n in range(1, MAX_PAGINAS_LISTAGEM + 1):
             url = _com_pagina(url_base, n)
             time.sleep(PAUSA_ENTRE_REQUISICOES)
-            r = get_com_retry(url, tentativas=2)
+            r = get_com_retry(url, tentativas=1)
             if r is None:
                 log.warning("[%s] sem resposta: %s", nome_loja, url)
+                falhas_seguidas += 1
+                break
+            if r.status_code in (401, 403):
+                log.error("[%s] status %s (bloqueio) em %s", nome_loja, r.status_code, url)
+                falhas_seguidas += 1
                 break
             if r.status_code != 200:
-                nivel = log.error if r.status_code == 403 else log.info
-                nivel("[%s] status %s em %s", nome_loja, r.status_code, url)
+                log.info("[%s] status %s em %s", nome_loja, r.status_code, url)
                 break
+            falhas_seguidas = 0
 
             achados, metodo = extrair_produtos(r)
             if n == 1:
@@ -407,13 +424,17 @@ def coletar_loja(loja):
 
 
 def buscar_ofertas_lojas():
-    todos = []
-    for loja in LOJAS:
+    def tarefa(loja):
         log.info("Consultando %s...", loja["nome"])
         try:
-            todos += coletar_loja(loja)
+            return coletar_loja(loja)
         except Exception:
             log.exception("Erro inesperado na loja %s", loja["nome"])
+            return []
+
+    with ThreadPoolExecutor(max_workers=LOJAS_EM_PARALELO) as pool:
+        resultados = list(pool.map(tarefa, LOJAS))
+    todos = [p for lista in resultados for p in lista]
     log.info("Total das lojas: %d produtos.", len(todos))
     return todos
 
@@ -567,6 +588,7 @@ def executar_agente():
     stats = {"coletados": len(ofertas), "ja_vistos": 0, "sem_palavra_chave": 0,
              "analisados": 0, "aprovados": 0, "possiveis": 0, "rejeitados": 0}
     analises_feitas = paginas_baixadas = 0
+    fim_paginas = time.time() + ORCAMENTO_PAGINAS
 
     for item in ofertas:
         hist = cache["precos"].get(item["id"], {})
@@ -587,7 +609,8 @@ def executar_agente():
             break
 
         # Enriquece com a página do produto (não para agregadores) até o limite
-        if item["preco_atual"] > 0 and not item.get("agregador") and paginas_baixadas < MAX_PAGINAS_PRODUTO:
+        if (item["preco_atual"] > 0 and not item.get("agregador")
+                and paginas_baixadas < MAX_PAGINAS_PRODUTO and time.time() < fim_paginas):
             time.sleep(PAUSA_ENTRE_REQUISICOES)
             extra = texto_da_pagina(item["link"])
             paginas_baixadas += 1
