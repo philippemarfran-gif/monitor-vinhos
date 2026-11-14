@@ -30,7 +30,7 @@ TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 
 # Confirme os nomes atuais dos modelos na documentação do Gemini.
-MODELOS_GEMINI = os.getenv("GEMINI_MODELS", "gemini-2.5-flash,gemini-2.5-flash-lite").split(",")
+MODELOS_GEMINI = os.getenv("GEMINI_MODELS", "gemini-3.8-flash,gemini-3.5-flash-lite").split(",")
 
 CACHE_FILE = "vinhos_notificados.json"
 PRECO_MIN = 20.0
@@ -500,21 +500,55 @@ Dados do Vinho:
 """.strip()
 
 
+_modelos_ativos = [m.strip() for m in MODELOS_GEMINI if m.strip()]
+_descoberta_feita = False
+
+
+def _descobrir_modelos(client):
+    """Pergunta à API quais modelos 'flash' estão disponíveis para esta chave."""
+    try:
+        nomes = []
+        for m in client.models.list():
+            nome = (getattr(m, "name", "") or "").replace("models/", "")
+            acoes = getattr(m, "supported_actions", None) or []
+            if ("flash" in nome and "generateContent" in acoes
+                    and not any(x in nome for x in ("image", "tts", "live", "audio"))):
+                nomes.append(nome)
+        nomes.sort(reverse=True)
+        log.info("Modelos Gemini 'flash' disponíveis: %s", nomes[:8])
+        return nomes[:4]
+    except Exception:
+        log.exception("Não consegui listar os modelos do Gemini.")
+        return []
+
+
 def avaliar_com_gemini(client, vinho, menor_preco_visto):
+    global _modelos_ativos, _descoberta_feita
     prompt = montar_prompt(vinho, menor_preco_visto)
     config = types.GenerateContentConfig(
         response_mime_type="application/json",
         response_schema=AnaliseVinhoAvancada,
         temperature=0.1,
     )
-    for modelo in MODELOS_GEMINI:
-        modelo = modelo.strip()
-        try:
-            res = client.models.generate_content(model=modelo, contents=prompt, config=config)
-            return json.loads(res.text)
-        except Exception as e:
-            log.warning("Gemini (%s) falhou: %s", modelo, str(e)[:200])
-    log.error("Todos os modelos Gemini falharam para: %s", vinho["nome"])
+    for _ in range(2):
+        for modelo in list(_modelos_ativos):
+            try:
+                res = client.models.generate_content(model=modelo, contents=prompt, config=config)
+                if _modelos_ativos and modelo != _modelos_ativos[0]:  # lembra o que funcionou
+                    _modelos_ativos.remove(modelo)
+                    _modelos_ativos.insert(0, modelo)
+                return json.loads(res.text)
+            except Exception as e:
+                msg = str(e)
+                log.warning("Gemini (%s) falhou: %s", modelo, msg[:200])
+                if ("404" in msg or "NOT_FOUND" in msg) and modelo in _modelos_ativos:
+                    _modelos_ativos.remove(modelo)  # não tenta de novo este modelo
+        if not _modelos_ativos and not _descoberta_feita:
+            _descoberta_feita = True
+            _modelos_ativos = _descobrir_modelos(client)
+            continue
+        break
+    log.error("Gemini indisponível para: %s", vinho["nome"])
     return None
 
 
@@ -587,7 +621,7 @@ def executar_agente():
 
     stats = {"coletados": len(ofertas), "ja_vistos": 0, "sem_palavra_chave": 0,
              "analisados": 0, "aprovados": 0, "possiveis": 0, "rejeitados": 0}
-    analises_feitas = paginas_baixadas = 0
+    analises_feitas = paginas_baixadas = falhas_gemini = 0
     fim_paginas = time.time() + ORCAMENTO_PAGINAS
 
     for item in ofertas:
@@ -628,7 +662,12 @@ def executar_agente():
         time.sleep(PAUSA_ENTRE_CHAMADAS)
 
         if analise is None:
+            falhas_gemini += 1
+            if falhas_gemini >= 3:
+                log.error("Gemini falhou 3 vezes seguidas; encerrando as análises desta rodada.")
+                break
             continue  # falha técnica: tenta de novo na próxima rodada
+        falhas_gemini = 0
 
         cache["analisados"][item["id"]] = item["preco_atual"]
 
