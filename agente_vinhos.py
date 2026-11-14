@@ -103,10 +103,11 @@ PADROES = [
 ]
 
 LOJAS = [
-    {"nome": "Evino", "base": "https://www.evino.com.br", "urls": PADROES},
+    {"nome": "Evino", "base": "https://www.evino.com.br",
+     "urls": ["https://www.evino.com.br/vinhos"] + PADROES[4:]},
     {"nome": "Wine.com.br", "base": "https://www.wine.com.br", "urls": PADROES},
     {"nome": "Divvino", "base": "https://www.divvino.com.br", "urls": PADROES},
-    {"nome": "Grand Cru", "base": "https://www.grandcru.com.br", "urls": PADROES},
+    # Grand Cru removida: responde 403 (bloqueia o GitHub)
     {"nome": "Zahil", "base": "https://www.zahil.com.br", "urls": PADROES},
     {"nome": "Decanter", "base": "https://www.decanter.com.br", "urls": PADROES},
     {"nome": "Mistral", "base": "https://www.mistral.com.br", "urls": PADROES},
