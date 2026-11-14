@@ -33,7 +33,7 @@ TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 MODELOS_GEMINI = os.getenv("GEMINI_MODELS", "gemini-3.8-flash,gemini-3.5-flash-lite").split(",")
 
 CACHE_FILE = "vinhos_notificados.json"
-PRECO_MIN = 20.0
+PRECO_MIN = 35.0                    # abaixo disso quase só há vinhos de entrada
 PRECO_MAX = 120.0
 MAX_ANALISES_POR_EXECUCAO = 30      # limite de chamadas ao Gemini
 MAX_PAGINAS_PRODUTO = 40            # limite de páginas de produto baixadas por execução
@@ -46,7 +46,6 @@ LOJAS_EM_PARALELO = 4               # lojas consultadas ao mesmo tempo
 
 # Liga/desliga recursos por variável de ambiente (no workflow ou no código)
 USAR_RSS = os.getenv("USAR_RSS", "false").lower() == "true"
-ENVIAR_POSSIVEIS = os.getenv("ENVIAR_POSSIVEIS", "true").lower() == "true"   # tintos com desconto, mas barrica não informada
 RESUMO_TELEGRAM = os.getenv("RESUMO_TELEGRAM", "false").lower() == "true"    # resumo da execução no Telegram
 
 HEADERS = {
@@ -58,11 +57,34 @@ HEADERS = {
     "Accept-Language": "pt-BR,pt;q=0.9",
 }
 
-# Palavras que indicam potencial de guarda. Itens sem nenhuma delas não gastam chamada no Gemini.
-PALAVRAS_CHAVE = (
-    "barrica", "barril", "carvalho", "barrique", "oak", "estágio", "estagio",
-    "amadurec", "meses", "crianza", "reserva", "reserve", "riserva", "gran reserva",
+# Critério de decisão (nota 0-100 dada pelo Gemini = qualidade 0-50 + oportunidade 0-50)
+CRITERIOS_VERSAO = "2"                                   # mudou o critério? o histórico de análises é refeito
+NOTA_MINIMA = int(os.getenv("NOTA_MINIMA", "65"))        # abaixo disso não avisa
+NOTA_IMPERDIVEL = int(os.getenv("NOTA_IMPERDIVEL", "80"))
+DESCONTO_ALTO = 25                                       # % de desconto que vale mesmo se o Gemini duvidar
+PRECO_ANALISAR_SEM_SINAL = 60.0                          # sem sinais de qualidade, só analisa se custar isso ou mais
+
+# Itens que não são um vinho tinto individual: descartados antes de qualquer análise
+EXCLUIR = (
+    "branco", "rosé", "rose ", "rosado", "espumante", "champagne", "prosecco", "brut", "moscatel",
+    "suave", "sangria", "licor", "vermute", "kit ", "combo", "taça", "taças", "saca-rolha",
+    "decantador", "caixa com", "cerveja", "whisky", "gin ",
 )
+
+# Sinais de que o vinho NÃO é de entrada (palavra -> peso). Servem para priorizar a análise.
+SINAIS = {
+    "gran reserva": 3, "grande reserva": 3, "reserva": 2, "riserva": 2, "crianza": 2, "reserve": 2,
+    "barrica": 2, "barrique": 2, "carvalho": 1, "oak": 1, "estágio": 1, "amadurec": 1,
+    "docg": 3, "doca": 3, "doc ": 2, "aoc": 2, "aop": 2, "d.o.": 1, "igp": 1,
+    "rioja": 2, "ribera del duero": 3, "priorat": 3, "douro": 2, "alentejo": 1, "dão": 1,
+    "barolo": 3, "barbaresco": 3, "chianti classico": 2, "brunello": 3, "amarone": 3, "valpolicella": 1,
+    "bordeaux": 2, "bourgogne": 2, "borgonha": 2, "châteauneuf": 3, "rhône": 2, "rhone": 2, "château": 1,
+    "napa": 2, "uco": 1, "gualtallary": 2, "apalta": 2, "colchagua": 1, "maipo": 1,
+    "single vineyard": 2, "vinhas velhas": 2, "old vines": 2, "vieilles vignes": 2,
+    "parker": 2, "wine spectator": 2, "wine enthusiast": 2, "robert": 1, "pontos": 1, "medalha": 1,
+    "touriga nacional": 1, "nebbiolo": 1, "tempranillo": 1, "sangiovese": 1, "malbec": 0,
+}
+
 
 # ---------------------------------------------------------------------------
 # Lojas
@@ -108,24 +130,22 @@ CAMPOS = {
 
 
 class AnaliseVinhoAvancada(BaseModel):
-    atende_requisitos: bool = Field(
-        description="True se for Tinto, <= R$120, barrica real >=12 meses e promoção real."
-    )
-    e_tinto: bool = Field(description="True se for vinho tinto (não rosé, branco ou espumante).")
-    meses_barrica: int = Field(description="Meses de estágio em barrica (0 se não informado).")
-    tipo_carvalho: str = Field(description="Origem/uso do carvalho ou 'Não informado'.")
-    desconto_relevante: bool = Field(
-        description="True se for um achado real e não o preço comum de tabela."
-    )
+    e_tinto: bool = Field(description="True se for vinho tinto (não rosé, branco, espumante ou fortificado).")
+    nivel: str = Field(description="Um de: entrada, intermediario, superior, premium.")
+    promocao_real: bool = Field(description="True se o preço atual é de fato uma boa oportunidade.")
+    meses_barrica: int = Field(description="Meses em barrica de carvalho; 0 se não informado.")
+    sinais_de_qualidade: str = Field(description="Denominação, região, safra, produtor, uvas, guarda, críticos.")
     pontuacao_ou_critica: str = Field(description="Pontuação de críticos ou 'Não informada'.")
-    motivo: str = Field(description="Justificativa técnica do sommelier.")
+    preco_usual_estimado: float = Field(description="Preço usual estimado em R$ no Brasil; 0 se não souber.")
+    nota_oportunidade: int = Field(description="Nota de 0 a 100: qualidade (0-50) + oportunidade (0-50).")
+    motivo: str = Field(description="Justificativa técnica curta do sommelier.")
 
 
 # ---------------------------------------------------------------------------
 # Cache (persistente via commit no repositório)
 # ---------------------------------------------------------------------------
 def carregar_cache():
-    base = {"boas_vindas": False, "notificados": [], "analisados": {}, "precos": {}}
+    base = {"boas_vindas": False, "notificados": [], "analisados": {}, "precos": {}, "criterios": ""}
     if not os.path.exists(CACHE_FILE):
         return base
     try:
@@ -232,9 +252,30 @@ def texto_da_pagina(url, limite=4000):
     return re.sub(r"\s+", " ", soup.get_text(" ", strip=True))[:limite]
 
 
-def passa_prefiltro(item):
-    alvo = f"{item['nome']} {item['ficha_tecnica']}".lower()
-    return any(p in alvo for p in PALAVRAS_CHAVE)
+def _texto_busca(item):
+    return f"{item['nome']} {item['ficha_tecnica']}".lower()
+
+
+def excluido(item):
+    """Só olha o NOME (kit, branco, espumante, acessório...)."""
+    nome = item["nome"].lower() + " "
+    return any(p in nome for p in EXCLUIR)
+
+
+def pontuacao_sinais(item):
+    texto = _texto_busca(item)
+    return sum(peso for palavra, peso in SINAIS.items() if palavra in texto)
+
+
+def vale_analisar(item):
+    """Tem algum sinal de qualidade, ou custa o bastante para não ser vinho de entrada."""
+    return pontuacao_sinais(item) >= 1 or item["preco_atual"] >= PRECO_ANALISAR_SEM_SINAL
+
+
+def desconto_percentual(item):
+    if item["preco_original"] > item["preco_atual"] > 0:
+        return (item["preco_original"] - item["preco_atual"]) / item["preco_original"] * 100
+    return 0.0
 
 
 # ---------------------------------------------------------------------------
@@ -480,22 +521,31 @@ def montar_prompt(vinho, menor_preco_visto):
         f"- Menor preço já visto por este monitor: R$ {menor_preco_visto:.2f}\n"
         if menor_preco_visto else ""
     )
+    desc = desconto_percentual(vinho)
     return f"""
-Você é um sommelier técnico. Avalie se o vinho abaixo é uma OPORTUNIDADE REAL de Vinho Tinto de Guarda/Estruturado.
+Você é um sommelier experiente. Avalie esta oferta para um comprador que quer VINHOS TINTOS BONS, que NÃO sejam
+de entrada, por PREÇO PROMOCIONAL (máximo R$ {PRECO_MAX:.0f}).
 
-CRITÉRIOS OBRIGATÓRIOS:
-1. Vinho Tinto (preencha e_tinto).
-2. Preço promocional MÁXIMO de R$ 120,00.
-3. Passagem por BARRICA DE CARVALHO de NO MÍNIMO 12 MESES (rejeitar chips, aduelas ou apenas contato com madeira).
-   Se a ficha não informar o tempo de barrica, use meses_barrica=0 e atende_requisitos=false.
-4. OPORTUNIDADE REAL: rejeitar rótulos cujo preço comum de mercado já é nativamente abaixo de R$ 90 (linhas
-   comerciais de grande volume). O vinho deve ser de categoria superior (Reserva, Gran Reserva, Crianza) em PROMOÇÃO REAL.
-   Em desconto_relevante, indique se o preço é de fato uma boa oportunidade frente ao preço usual do rótulo.
+COMO CLASSIFICAR O NÍVEL (campo nivel):
+- entrada: linhas comerciais de grande volume, varietais simples sem denominação de origem, sem categoria Reserva.
+- intermediario: boa relação custo-benefício, com denominação de origem e/ou Reserva/Crianza, produtor sério.
+- superior: denominação ou região de prestígio, Gran Reserva, bom potencial de guarda, produtor reconhecido.
+- premium: rótulos de alto prestígio.
 
-Dados do Vinho:
+NOTA (0 a 100) = QUALIDADE (0-50) + OPORTUNIDADE (0-50):
+- Qualidade: nível do rótulo, denominação de origem, região, produtor, safra, uvas, potencial de guarda,
+  passagem por madeira e pontuações de críticos.
+- Oportunidade: tamanho do desconto, preço atual frente ao preço usual do rótulo, histórico de preço.
+
+REGRAS:
+- Passagem por barrica é um BÔNUS. A falta dessa informação na ficha NÃO é motivo para rejeitar nem para penalizar.
+- Não invente. Se não conhecer o rótulo ou a informação não constar, deixe 0/"Não informada" e seja conservador.
+- Vinho que não é tinto (rosé, branco, espumante, fortificado, kit de várias garrafas) deve ter e_tinto=false.
+
+Dados da oferta:
 - Nome: {vinho['nome']}
-- Preço Atual: R$ {vinho['preco_atual']}
-- Preço Original / De Lista: R$ {vinho.get('preco_original') or 'Não informado'}
+- Preço Atual: R$ {vinho['preco_atual']:.2f}
+- Preço Original / De Lista: R$ {vinho.get('preco_original') or 0:.2f}  (desconto informado: {desc:.0f}%)
 {historico}- Ficha Técnica: {vinho['ficha_tecnica']}
 """.strip()
 
@@ -553,35 +603,58 @@ def avaliar_com_gemini(client, vinho, menor_preco_visto):
 
 
 # ---------------------------------------------------------------------------
-# Mensagens
+# Decisão e mensagens
 # ---------------------------------------------------------------------------
-def montar_mensagem(item, analise, possivel=False):
-    esc = html.escape
-    desc_perc = 0
-    if item["preco_original"] > item["preco_atual"] > 0:
-        desc_perc = (item["preco_original"] - item["preco_atual"]) / item["preco_original"] * 100
+def classificar(item, analise):
+    """Devolve 'imperdivel', 'boa' ou None."""
+    if not analise.get("e_tinto"):
+        return None
+    if str(analise.get("nivel", "")).lower().startswith("entrada"):
+        return None
+    try:
+        nota = int(analise.get("nota_oportunidade", 0) or 0)
+    except (TypeError, ValueError):
+        nota = 0
+    promocao_ok = bool(analise.get("promocao_real")) or desconto_percentual(item) >= DESCONTO_ALTO
+    if not promocao_ok:
+        return None
+    if nota >= NOTA_IMPERDIVEL:
+        return "imperdivel"
+    if nota >= NOTA_MINIMA:
+        return "boa"
+    return None
 
+
+def montar_mensagem(item, analise, categoria):
+    esc = html.escape
+    desc_perc = desconto_percentual(item)
     preco_str = f"R$ {item['preco_atual']:.2f}" if item["preco_atual"] > 0 else "Ver no link"
     desc_str = (
         f" <i>(De: R$ {item['preco_original']:.2f} - {desc_perc:.0f}% OFF)</i>" if desc_perc > 0 else ""
     )
-    if possivel:
-        titulo = "🔎 <b>POSSÍVEL OPORTUNIDADE</b> <i>(barrica não confirmada, confira a ficha)</i>"
-        estagio = "não informado na ficha"
-    else:
-        titulo = "🔥 <b>OPORTUNIDADE REAL DE VINHO!</b>"
-        estagio = f"{analise['meses_barrica']} meses ({esc(analise['tipo_carvalho'])})"
+    titulo = ("🔥 <b>OPORTUNIDADE IMPERDÍVEL</b>" if categoria == "imperdivel"
+              else "⭐ <b>BOA OPORTUNIDADE</b>")
+    meses = analise.get("meses_barrica", 0) or 0
+    estagio = f"{meses} meses em barrica" if meses > 0 else "não informado"
 
-    return (
-        f"{titulo}\n\n"
-        f"🍷 <b>{esc(item['nome'])}</b>\n"
-        f"💰 <b>Preço:</b> {preco_str}{desc_str}\n"
-        f"🪵 <b>Estágio:</b> {estagio}\n"
-        f"⭐ <b>Pontuação:</b> {esc(analise['pontuacao_ou_critica'])}\n"
-        f"🏪 <b>Fonte:</b> {esc(item['fonte'])}\n\n"
-        f"📝 <i>Sommelier AI:</i> {esc(analise['motivo'])}\n\n"
-        f'🔗 <a href="{esc(item["link"], quote=True)}">Ver oferta</a>'
-    )
+    linhas = [
+        f"{titulo}\n",
+        f"🍷 <b>{esc(item['nome'])}</b>",
+        f"💰 <b>Preço:</b> {preco_str}{desc_str}",
+        f"🏅 <b>Nível:</b> {esc(str(analise.get('nivel', '')))} | <b>Nota:</b> {analise.get('nota_oportunidade', 0)}/100",
+        f"🔎 <b>Sinais:</b> {esc(str(analise.get('sinais_de_qualidade', '')))}",
+        f"🪵 <b>Estágio:</b> {estagio}",
+        f"⭐ <b>Críticos:</b> {esc(str(analise.get('pontuacao_ou_critica', 'Não informada')))}",
+    ]
+    usual = analise.get("preco_usual_estimado") or 0
+    if usual and usual > item["preco_atual"] > 0:
+        linhas.append(f"💡 <b>Preço usual (estimativa da IA):</b> R$ {usual:.2f}")
+    linhas += [
+        f"🏪 <b>Fonte:</b> {esc(item['fonte'])}\n",
+        f"📝 <i>Sommelier AI:</i> {esc(str(analise.get('motivo', '')))}\n",
+        f'🔗 <a href="{esc(item["link"], quote=True)}">Ver oferta</a>',
+    ]
+    return "\n".join(linhas)
 
 
 # ---------------------------------------------------------------------------
@@ -602,11 +675,16 @@ def executar_agente():
     client = genai.Client(api_key=GEMINI_API_KEY)
     cache = carregar_cache()
 
+    if cache.get("criterios") != CRITERIOS_VERSAO:
+        log.info("Critérios novos: refazendo o histórico de análises.")
+        cache["analisados"] = {}
+        cache["criterios"] = CRITERIOS_VERSAO
+
     if not cache["boas_vindas"]:
         msg = (
             "🍷 <b>Agente de Vinhos conectado!</b>\n\n"
-            "Seu robô está ativo. Ele fará varreduras periódicas e avisará quando encontrar "
-            "tintos em promoção (até R$ 120), priorizando os com 12+ meses de barrica."
+            "Seu robô está ativo. Ele avisará quando encontrar vinhos tintos que não são de entrada "
+            "com preço promocional (até R$ 120)."
         )
         if enviar_telegram(msg):
             cache["boas_vindas"] = True
@@ -616,11 +694,13 @@ def executar_agente():
     if USAR_RSS:
         ofertas += buscar_ofertas_rss()
 
-    # Itens cuja listagem já cita barrica/reserva vão primeiro (mais chance de aprovação)
-    ofertas.sort(key=lambda o: not passa_prefiltro(o))
+    # Prioriza: mais sinais de qualidade, maior desconto, maior preço
+    for o in ofertas:
+        o["sinais"] = pontuacao_sinais(o)
+    ofertas.sort(key=lambda o: (-o["sinais"], -desconto_percentual(o), -o["preco_atual"]))
 
-    stats = {"coletados": len(ofertas), "ja_vistos": 0, "sem_palavra_chave": 0,
-             "analisados": 0, "aprovados": 0, "possiveis": 0, "rejeitados": 0}
+    stats = {"coletados": len(ofertas), "ja_vistos": 0, "excluidos": 0, "sem_sinal": 0,
+             "analisados": 0, "imperdiveis": 0, "boas": 0, "rejeitados": 0}
     analises_feitas = paginas_baixadas = falhas_gemini = 0
     fim_paginas = time.time() + ORCAMENTO_PAGINAS
 
@@ -637,6 +717,11 @@ def executar_agente():
             stats["ja_vistos"] += 1
             continue
 
+        if excluido(item):
+            stats["excluidos"] += 1
+            cache["analisados"][item["id"]] = item["preco_atual"]
+            continue
+
         if analises_feitas >= MAX_ANALISES_POR_EXECUCAO:
             log.info("Limite de %d análises atingido; o restante fica para a próxima rodada.",
                      MAX_ANALISES_POR_EXECUCAO)
@@ -651,8 +736,8 @@ def executar_agente():
             if extra:
                 item["ficha_tecnica"] += f" | Página: {extra}"
 
-        if not passa_prefiltro(item):
-            stats["sem_palavra_chave"] += 1
+        if not vale_analisar(item):
+            stats["sem_sinal"] += 1
             cache["analisados"][item["id"]] = item["preco_atual"]
             continue
 
@@ -670,21 +755,19 @@ def executar_agente():
         falhas_gemini = 0
 
         cache["analisados"][item["id"]] = item["preco_atual"]
+        categoria = classificar(item, analise)
 
-        if analise.get("atende_requisitos"):
-            stats["aprovados"] += 1
-            log.info("APROVADO: %s", item["nome"])
-            if enviar_telegram(montar_mensagem(item, analise)):
-                cache["notificados"].append(item["id"])
-        elif (ENVIAR_POSSIVEIS and analise.get("e_tinto") and analise.get("desconto_relevante")
-              and analise.get("meses_barrica", 0) == 0 and item["preco_atual"] > 0):
-            stats["possiveis"] += 1
-            log.info("POSSÍVEL: %s", item["nome"])
-            if enviar_telegram(montar_mensagem(item, analise, possivel=True)):
+        if categoria:
+            stats["imperdiveis" if categoria == "imperdivel" else "boas"] += 1
+            log.info("%s: %s | nota %s | %s", categoria.upper(), item["nome"],
+                     analise.get("nota_oportunidade"), analise.get("nivel"))
+            if enviar_telegram(montar_mensagem(item, analise, categoria)):
                 cache["notificados"].append(item["id"])
         else:
             stats["rejeitados"] += 1
-            log.info("Rejeitado: %s | %s", item["nome"], str(analise.get("motivo", ""))[:150])
+            log.info("Rejeitado: %s | R$ %.2f | nivel=%s nota=%s | %s", item["nome"], item["preco_atual"],
+                     analise.get("nivel"), analise.get("nota_oportunidade"),
+                     str(analise.get("motivo", ""))[:120])
 
     salvar_cache(cache)
     log.info("Resumo da execução: %s", stats)
