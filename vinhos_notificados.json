@@ -42,7 +42,16 @@
     "grande adega_809": 44.9,
     "grande adega_341": 41.9,
     "divvino_885": 39.96,
-    "divvino_883": 39.96
+    "divvino_883": 39.96,
+    "decanter_1765": 85.0,
+    "decanter_1685": 85.0,
+    "decanter_2067": 118.0,
+    "decanter_1966": 109.0,
+    "evino_faa2373644b04db8": 99.8,
+    "decanter_2118": 82.0,
+    "evino_0a2fdf6d3f1108e1": 54.9,
+    "divvino_3424": 54.9,
+    "evino_4c151c297edf522d": 44.9
   },
   "precos": {
     "divvino_168": {
@@ -260,6 +269,30 @@
     "grande adega_341": {
       "min": 41.9,
       "ult": 41.9
+    },
+    "decanter_2067": {
+      "min": 118.0,
+      "ult": 118.0
+    },
+    "decanter_1966": {
+      "min": 109.0,
+      "ult": 109.0
+    },
+    "evino_faa2373644b04db8": {
+      "min": 99.8,
+      "ult": 99.8
+    },
+    "decanter_2118": {
+      "min": 82.0,
+      "ult": 82.0
+    },
+    "evino_0a2fdf6d3f1108e1": {
+      "min": 54.9,
+      "ult": 54.9
+    },
+    "evino_4c151c297edf522d": {
+      "min": 44.9,
+      "ult": 44.9
     }
   },
   "criterios": "2"
