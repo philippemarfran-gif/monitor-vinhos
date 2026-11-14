@@ -20,7 +20,7 @@ jobs:
 
       - name: Instalar Bibliotecas Necessárias
         run: |
-          pip install requests beautifulsoup4 google-generativeai pydantic feedparser
+          pip install requests feedparser beautifulsoup4 pydantic google-genai
 
       - name: Executar Agente de Vinhos
         env:
