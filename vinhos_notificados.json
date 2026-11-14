@@ -2,35 +2,47 @@
   "boas_vindas": true,
   "notificados": [],
   "analisados": {
-    "divvino_168": 24.9,
-    "divvino_1719": 44.9,
-    "divvino_860": 59.9,
-    "divvino_3153": 49.9,
-    "grande adega_611": 61.9,
-    "grande adega_869": 48.9,
-    "grande adega_339": 56.9,
-    "grande adega_86": 87.9,
-    "grande adega_606": 94.9,
-    "grande adega_1065": 87.9,
     "grande adega_1442": 112.9,
-    "grande adega_300": 65.9,
-    "promobit_3211794": 31.35,
+    "grande adega_1065": 87.9,
+    "grande adega_60": 72.9,
+    "divvino_1719": 44.9,
+    "grande adega_86": 87.9,
+    "grande adega_67": 71.9,
+    "grande adega_611": 61.9,
+    "grande adega_606": 94.9,
+    "divvino_860": 59.9,
+    "grande adega_1306": 41.9,
     "promobit_3210106": 43.9,
-    "divvino_102": 34.9,
-    "divvino_105": 34.9,
-    "divvino_2306": 29.9,
-    "divvino_1720": 44.9,
-    "divvino_3424": 54.9,
-    "divvino_2153": 44.9,
+    "decanter_1549": 97.8,
+    "grande adega_339": 56.9,
+    "divvino_3153": 49.9,
+    "grande adega_869": 48.9,
+    "promobit_3210431": 99.17,
+    "grande adega_62": 78.9,
+    "grande adega_300": 65.9,
     "divvino_3152": 49.9,
-    "divvino_885": 39.96,
+    "grande adega_923": 43.9,
+    "promobit_3208513": 59.98,
+    "promobit_3210255": 47.87,
+    "promobit_3211719": 47.6,
+    "promobit_3212143": 53.05,
+    "grande adega_338": 112.9,
+    "decanter_1952": 109.0,
+    "grande adega_937": 104.9,
+    "decanter_2077": 96.6,
+    "grande adega_1108": 88.9,
+    "grande adega_39": 87.9,
+    "grande adega_55": 62.9,
     "divvino_1554": 59.9,
     "divvino_1510": 54.9,
+    "grande adega_817": 48.9,
+    "divvino_1720": 44.9,
+    "divvino_2153": 44.9,
     "divvino_2155": 44.9,
-    "divvino_883": 39.96,
-    "divvino_2282": 34.95,
-    "divvino_3817": 23.96,
-    "divvino_1721": 23.96
+    "grande adega_809": 44.9,
+    "grande adega_341": 41.9,
+    "divvino_885": 39.96,
+    "divvino_883": 39.96
   },
   "precos": {
     "divvino_168": {
@@ -164,6 +176,91 @@
     "divvino_4329": {
       "min": 34.95,
       "ult": 34.95
+    },
+    "grande adega_60": {
+      "min": 72.9,
+      "ult": 72.9
+    },
+    "grande adega_67": {
+      "min": 71.9,
+      "ult": 71.9
+    },
+    "grande adega_1306": {
+      "min": 41.9,
+      "ult": 41.9
+    },
+    "decanter_1549": {
+      "min": 97.8,
+      "ult": 97.8
+    },
+    "promobit_3210431": {
+      "min": 99.17,
+      "ult": 99.17
+    },
+    "grande adega_62": {
+      "min": 78.9,
+      "ult": 78.9
+    },
+    "grande adega_923": {
+      "min": 43.9,
+      "ult": 43.9
+    },
+    "promobit_3208513": {
+      "min": 59.98,
+      "ult": 59.98
+    },
+    "promobit_3210255": {
+      "min": 47.87,
+      "ult": 47.87
+    },
+    "promobit_3211719": {
+      "min": 47.6,
+      "ult": 47.6
+    },
+    "promobit_3212143": {
+      "min": 53.05,
+      "ult": 53.05
+    },
+    "grande adega_338": {
+      "min": 112.9,
+      "ult": 112.9
+    },
+    "decanter_1952": {
+      "min": 109.0,
+      "ult": 109.0
+    },
+    "grande adega_937": {
+      "min": 104.9,
+      "ult": 104.9
+    },
+    "decanter_2077": {
+      "min": 96.6,
+      "ult": 96.6
+    },
+    "grande adega_1108": {
+      "min": 88.9,
+      "ult": 88.9
+    },
+    "grande adega_39": {
+      "min": 87.9,
+      "ult": 87.9
+    },
+    "grande adega_55": {
+      "min": 62.9,
+      "ult": 62.9
+    },
+    "grande adega_817": {
+      "min": 48.9,
+      "ult": 48.9
+    },
+    "grande adega_809": {
+      "min": 44.9,
+      "ult": 44.9
+    },
+    "grande adega_341": {
+      "min": 41.9,
+      "ult": 41.9
     }
-  }
+  },
+  "criterios": "2"
 }
