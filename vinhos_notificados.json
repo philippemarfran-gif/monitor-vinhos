@@ -51,7 +51,11 @@
     "decanter_2118": 82.0,
     "evino_0a2fdf6d3f1108e1": 54.9,
     "divvino_3424": 54.9,
-    "evino_4c151c297edf522d": 44.9
+    "evino_4c151c297edf522d": 44.9,
+    "decanter_1714": 120.0,
+    "decanter_1979": 79.0,
+    "decanter_1934": 108.0,
+    "decanter_2144": 82.0
   },
   "precos": {
     "divvino_168": {
@@ -293,6 +297,22 @@
     "evino_4c151c297edf522d": {
       "min": 44.9,
       "ult": 44.9
+    },
+    "decanter_1714": {
+      "min": 120.0,
+      "ult": 120.0
+    },
+    "decanter_1979": {
+      "min": 79.0,
+      "ult": 79.0
+    },
+    "decanter_1934": {
+      "min": 108.0,
+      "ult": 108.0
+    },
+    "decanter_2144": {
+      "min": 82.0,
+      "ult": 82.0
     }
   },
   "criterios": "2"
