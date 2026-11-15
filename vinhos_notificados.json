@@ -55,7 +55,8 @@
     "decanter_1714": 120.0,
     "decanter_1979": 79.0,
     "decanter_1934": 108.0,
-    "decanter_2144": 82.0
+    "decanter_2144": 82.0,
+    "promobit_3214332": 35.99
   },
   "precos": {
     "divvino_168": {
@@ -313,6 +314,10 @@
     "decanter_2144": {
       "min": 82.0,
       "ult": 82.0
+    },
+    "promobit_3214332": {
+      "min": 35.99,
+      "ult": 35.99
     }
   },
   "criterios": "2"
