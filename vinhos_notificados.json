@@ -63,7 +63,9 @@
     "evino_085ef42cd79b84fa": 99.9,
     "evino_ffa9fa464ea6e486": 99.9,
     "evino_f1c37602d2b532d9": 59.9,
-    "evino_23c90d031bbb3e1c": 59.9
+    "evino_23c90d031bbb3e1c": 59.9,
+    "divvino_105": 39.9,
+    "divvino_102": 39.9
   },
   "precos": {
     "divvino_168": {
@@ -132,11 +134,11 @@
     },
     "divvino_102": {
       "min": 34.9,
-      "ult": 34.9
+      "ult": 39.9
     },
     "divvino_105": {
       "min": 34.9,
-      "ult": 34.9
+      "ult": 39.9
     },
     "divvino_2305": {
       "min": 29.9,
