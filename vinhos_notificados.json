@@ -1,6 +1,8 @@
 {
   "boas_vindas": true,
-  "notificados": [],
+  "notificados": [
+    "evino_085ef42cd79b84fa"
+  ],
   "analisados": {
     "grande adega_1442": 112.9,
     "grande adega_1065": 87.9,
@@ -56,7 +58,12 @@
     "decanter_1979": 79.0,
     "decanter_1934": 108.0,
     "decanter_2144": 82.0,
-    "promobit_3214332": 35.99
+    "promobit_3214332": 35.99,
+    "promobit_3216700": 39.9,
+    "evino_085ef42cd79b84fa": 99.9,
+    "evino_ffa9fa464ea6e486": 99.9,
+    "evino_f1c37602d2b532d9": 59.9,
+    "evino_23c90d031bbb3e1c": 59.9
   },
   "precos": {
     "divvino_168": {
@@ -318,6 +325,26 @@
     "promobit_3214332": {
       "min": 35.99,
       "ult": 35.99
+    },
+    "promobit_3216700": {
+      "min": 39.9,
+      "ult": 39.9
+    },
+    "evino_085ef42cd79b84fa": {
+      "min": 99.9,
+      "ult": 99.9
+    },
+    "evino_ffa9fa464ea6e486": {
+      "min": 99.9,
+      "ult": 99.9
+    },
+    "evino_f1c37602d2b532d9": {
+      "min": 59.9,
+      "ult": 59.9
+    },
+    "evino_23c90d031bbb3e1c": {
+      "min": 59.9,
+      "ult": 59.9
     }
   },
   "criterios": "2"
