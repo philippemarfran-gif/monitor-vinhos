@@ -67,7 +67,9 @@
     "divvino_105": 39.9,
     "divvino_102": 39.9,
     "promobit_3218279": 38.01,
-    "divvino_3154": 49.9
+    "divvino_3154": 49.9,
+    "promobit_3220346": 39.97,
+    "divvino_2203": 74.9
   },
   "precos": {
     "divvino_168": {
@@ -357,6 +359,14 @@
     "divvino_3154": {
       "min": 49.9,
       "ult": 49.9
+    },
+    "promobit_3220346": {
+      "min": 39.97,
+      "ult": 39.97
+    },
+    "divvino_2203": {
+      "min": 74.9,
+      "ult": 74.9
     }
   },
   "criterios": "2"
