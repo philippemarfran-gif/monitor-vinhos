@@ -74,7 +74,8 @@
     "promobit_3223716": 89.0,
     "promobit_3223003": 49.9,
     "decanter_2205": 59.28,
-    "evino_beba01df05acf832": 59.9
+    "evino_beba01df05acf832": 59.9,
+    "promobit_3229142": 49.98
   },
   "precos": {
     "divvino_168": {
@@ -392,6 +393,10 @@
     "evino_beba01df05acf832": {
       "min": 59.9,
       "ult": 59.9
+    },
+    "promobit_3229142": {
+      "min": 49.98,
+      "ult": 49.98
     }
   },
   "criterios": "2"
