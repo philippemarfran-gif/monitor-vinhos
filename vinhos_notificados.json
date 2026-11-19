@@ -1,7 +1,8 @@
 {
   "boas_vindas": true,
   "notificados": [
-    "evino_085ef42cd79b84fa"
+    "evino_085ef42cd79b84fa",
+    "divvino_2282"
   ],
   "analisados": {
     "grande adega_1442": 112.9,
@@ -43,8 +44,8 @@
     "divvino_2155": 44.9,
     "grande adega_809": 44.9,
     "grande adega_341": 41.9,
-    "divvino_885": 39.96,
-    "divvino_883": 39.96,
+    "divvino_885": 85.9,
+    "divvino_883": 85.9,
     "decanter_1765": 85.0,
     "decanter_1685": 85.0,
     "decanter_2067": 118.0,
@@ -75,7 +76,16 @@
     "promobit_3223003": 49.9,
     "decanter_2205": 59.28,
     "evino_beba01df05acf832": 59.9,
-    "promobit_3229142": 49.98
+    "promobit_3229142": 49.98,
+    "divvino_3817": 59.9,
+    "divvino_3146": 59.9,
+    "divvino_2282": 49.9,
+    "divvino_2283": 49.9,
+    "divvino_1483": 44.9,
+    "divvino_1488": 44.9,
+    "divvino_1721": 44.9,
+    "divvino_1508": 44.9,
+    "divvino_2642": 44.9
   },
   "precos": {
     "divvino_168": {
@@ -176,7 +186,7 @@
     },
     "divvino_885": {
       "min": 39.96,
-      "ult": 39.96
+      "ult": 85.9
     },
     "divvino_1554": {
       "min": 59.9,
@@ -192,19 +202,19 @@
     },
     "divvino_883": {
       "min": 39.96,
-      "ult": 39.96
+      "ult": 85.9
     },
     "divvino_2282": {
       "min": 34.95,
-      "ult": 34.95
+      "ult": 49.9
     },
     "divvino_3817": {
       "min": 23.96,
-      "ult": 23.96
+      "ult": 59.9
     },
     "divvino_1721": {
       "min": 23.96,
-      "ult": 23.96
+      "ult": 44.9
     },
     "divvino_4329": {
       "min": 34.95,
@@ -397,6 +407,30 @@
     "promobit_3229142": {
       "min": 49.98,
       "ult": 49.98
+    },
+    "divvino_3146": {
+      "min": 59.9,
+      "ult": 59.9
+    },
+    "divvino_2283": {
+      "min": 49.9,
+      "ult": 49.9
+    },
+    "divvino_1483": {
+      "min": 44.9,
+      "ult": 44.9
+    },
+    "divvino_1488": {
+      "min": 44.9,
+      "ult": 44.9
+    },
+    "divvino_1508": {
+      "min": 44.9,
+      "ult": 44.9
+    },
+    "divvino_2642": {
+      "min": 44.9,
+      "ult": 44.9
     }
   },
   "criterios": "2"
