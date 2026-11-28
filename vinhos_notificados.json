@@ -4,7 +4,8 @@
     "evino_085ef42cd79b84fa",
     "divvino_2282",
     "divvino_592",
-    "divvino_3672"
+    "divvino_3672",
+    "divvino_133"
   ],
   "analisados": {
     "grande adega_1442": 112.9,
@@ -128,7 +129,11 @@
     "divvino_2310": 51.96,
     "divvino_1421": 49.95,
     "divvino_1482": 44.9,
-    "grande adega_1237": 43.9
+    "grande adega_1237": 43.9,
+    "divvino_160": 56.97,
+    "divvino_133": 55.96,
+    "divvino_2928": 39.96,
+    "divvino_3100": 39.96
   },
   "precos": {
     "divvino_168": {
@@ -638,6 +643,22 @@
     "grande adega_1237": {
       "min": 43.9,
       "ult": 43.9
+    },
+    "divvino_160": {
+      "min": 56.97,
+      "ult": 56.97
+    },
+    "divvino_133": {
+      "min": 55.96,
+      "ult": 55.96
+    },
+    "divvino_2928": {
+      "min": 39.96,
+      "ult": 39.96
+    },
+    "divvino_3100": {
+      "min": 39.96,
+      "ult": 39.96
     }
   },
   "criterios": "2"
