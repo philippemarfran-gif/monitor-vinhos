@@ -134,16 +134,34 @@
     "divvino_133": 55.96,
     "divvino_2928": 39.96,
     "divvino_3100": 39.96,
-    "divvino_884": 39.96,
+    "divvino_884": 59.9,
     "divvino_3033": 39.96,
     "divvino_157": 63.96,
     "promobit_3276401": 37.0,
-    "divvino_2201": 39.96,
+    "divvino_2201": 74.9,
     "grande adega_994": 69.9,
     "promobit_3279554": 37.0,
     "promobit_3282165": 54.9,
     "promobit_3245325": 49.0,
-    "promobit_3250691": 89.0
+    "promobit_3250691": 89.0,
+    "divvino_695": 82.9,
+    "divvino_897": 59.9,
+    "divvino_2757": 64.9,
+    "divvino_1629": 39.9,
+    "divvino_565": 99.9,
+    "divvino_2305": 49.9,
+    "divvino_3342": 49.9,
+    "divvino_2940": 104.9,
+    "divvino_400": 82.9,
+    "divvino_2608": 79.9,
+    "divvino_2306": 69.9,
+    "divvino_3533": 69.9,
+    "divvino_3330": 54.9,
+    "divvino_3360": 49.9,
+    "divvino_138": 42.9,
+    "divvino_1626": 39.9,
+    "divvino_598": 35.96,
+    "divvino_525": 35.96
   },
   "precos": {
     "divvino_168": {
@@ -220,11 +238,11 @@
     },
     "divvino_2305": {
       "min": 29.9,
-      "ult": 29.9
+      "ult": 49.9
     },
     "divvino_2306": {
       "min": 29.9,
-      "ult": 29.9
+      "ult": 69.9
     },
     "divvino_1720": {
       "min": 44.9,
@@ -496,7 +514,7 @@
     },
     "divvino_2200": {
       "min": 39.96,
-      "ult": 39.96
+      "ult": 74.9
     },
     "divvino_4259": {
       "min": 35.96,
@@ -672,7 +690,7 @@
     },
     "divvino_884": {
       "min": 39.96,
-      "ult": 39.96
+      "ult": 59.9
     },
     "divvino_3033": {
       "min": 39.96,
@@ -688,7 +706,7 @@
     },
     "divvino_2201": {
       "min": 39.96,
-      "ult": 39.96
+      "ult": 74.9
     },
     "grande adega_994": {
       "min": 69.9,
@@ -709,6 +727,70 @@
     "promobit_3250691": {
       "min": 89.0,
       "ult": 89.0
+    },
+    "divvino_695": {
+      "min": 82.9,
+      "ult": 82.9
+    },
+    "divvino_897": {
+      "min": 59.9,
+      "ult": 59.9
+    },
+    "divvino_2757": {
+      "min": 64.9,
+      "ult": 64.9
+    },
+    "divvino_1629": {
+      "min": 39.9,
+      "ult": 39.9
+    },
+    "divvino_565": {
+      "min": 99.9,
+      "ult": 99.9
+    },
+    "divvino_3342": {
+      "min": 49.9,
+      "ult": 49.9
+    },
+    "divvino_2940": {
+      "min": 104.9,
+      "ult": 104.9
+    },
+    "divvino_400": {
+      "min": 82.9,
+      "ult": 82.9
+    },
+    "divvino_2608": {
+      "min": 79.9,
+      "ult": 79.9
+    },
+    "divvino_3533": {
+      "min": 69.9,
+      "ult": 69.9
+    },
+    "divvino_3330": {
+      "min": 54.9,
+      "ult": 54.9
+    },
+    "divvino_3360": {
+      "min": 49.9,
+      "ult": 49.9
+    },
+    "divvino_138": {
+      "min": 42.9,
+      "ult": 42.9
+    },
+    "divvino_1626": {
+      "min": 39.9,
+      "ult": 39.9
+    },
+    "divvino_598": {
+      "min": 35.96,
+      "ult": 35.96
+    },
+    "divvino_525": {
+      "min": 35.96,
+      "ult": 35.96
     }
   },
   "criterios": "2"
