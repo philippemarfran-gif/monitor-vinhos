@@ -90,7 +90,7 @@
     "divvino_1508": 44.9,
     "divvino_2642": 44.9,
     "divvino_592": 39.96,
-    "divvino_2200": 74.9,
+    "divvino_2200": 39.96,
     "divvino_4259": 35.96,
     "promobit_3230534": 49.0,
     "evino_33afd0a58fd6fdd9": 108.7,
@@ -134,7 +134,7 @@
     "divvino_133": 55.96,
     "divvino_2928": 39.96,
     "divvino_3100": 39.96,
-    "divvino_884": 59.9,
+    "divvino_884": 39.96,
     "divvino_3033": 39.96,
     "divvino_157": 63.96,
     "promobit_3276401": 37.0,
@@ -169,7 +169,10 @@
     "divvino_551": 44.9,
     "divvino_810": 39.95,
     "divvino_811": 39.95,
-    "divvino_524": 39.95
+    "divvino_524": 39.95,
+    "promobit_3290962": 39.99,
+    "promobit_3292262": 49.49,
+    "promobit_3291914": 92.65
   },
   "precos": {
     "divvino_168": {
@@ -286,7 +289,7 @@
     },
     "divvino_883": {
       "min": 39.96,
-      "ult": 85.9
+      "ult": 39.96
     },
     "divvino_2282": {
       "min": 34.95,
@@ -522,7 +525,7 @@
     },
     "divvino_2200": {
       "min": 39.96,
-      "ult": 74.9
+      "ult": 39.96
     },
     "divvino_4259": {
       "min": 35.96,
@@ -698,7 +701,7 @@
     },
     "divvino_884": {
       "min": 39.96,
-      "ult": 59.9
+      "ult": 39.96
     },
     "divvino_3033": {
       "min": 39.96,
@@ -714,7 +717,7 @@
     },
     "divvino_2201": {
       "min": 39.96,
-      "ult": 74.9
+      "ult": 39.96
     },
     "grande adega_994": {
       "min": 69.9,
@@ -831,6 +834,22 @@
     "divvino_524": {
       "min": 39.95,
       "ult": 39.95
+    },
+    "divvino_2942": {
+      "min": 79.9,
+      "ult": 79.9
+    },
+    "promobit_3290962": {
+      "min": 39.99,
+      "ult": 39.99
+    },
+    "promobit_3292262": {
+      "min": 49.49,
+      "ult": 49.49
+    },
+    "promobit_3291914": {
+      "min": 92.65,
+      "ult": 92.65
     }
   },
   "criterios": "2"
