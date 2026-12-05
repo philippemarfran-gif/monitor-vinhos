@@ -176,7 +176,9 @@
     "divvino_2942": 79.9,
     "promobit_3292804": 39.0,
     "evino_c4df672408ea8577": 99.9,
-    "grande adega_604": 69.9
+    "grande adega_604": 69.9,
+    "grande adega_162": 91.9,
+    "promobit_3295573": 50.06
   },
   "precos": {
     "divvino_168": {
@@ -866,6 +868,14 @@
     "grande adega_604": {
       "min": 69.9,
       "ult": 69.9
+    },
+    "grande adega_162": {
+      "min": 91.9,
+      "ult": 91.9
+    },
+    "promobit_3295573": {
+      "min": 50.06,
+      "ult": 50.06
     }
   },
   "criterios": "2"
