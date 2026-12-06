@@ -179,7 +179,10 @@
     "grande adega_604": 69.9,
     "grande adega_162": 91.9,
     "promobit_3295573": 50.06,
-    "promobit_3296385": 89.7
+    "promobit_3296385": 89.7,
+    "promobit_3298227": 38.85,
+    "promobit_3298214": 44.55,
+    "promobit_3298218": 37.39
   },
   "precos": {
     "divvino_168": {
@@ -881,6 +884,18 @@
     "promobit_3296385": {
       "min": 89.7,
       "ult": 89.7
+    },
+    "promobit_3298227": {
+      "min": 38.85,
+      "ult": 38.85
+    },
+    "promobit_3298214": {
+      "min": 44.55,
+      "ult": 44.55
+    },
+    "promobit_3298218": {
+      "min": 37.39,
+      "ult": 37.39
     }
   },
   "criterios": "2"
