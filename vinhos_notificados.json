@@ -182,7 +182,10 @@
     "promobit_3296385": 89.7,
     "promobit_3298227": 38.85,
     "promobit_3298214": 44.55,
-    "promobit_3298218": 37.39
+    "promobit_3298218": 37.39,
+    "promobit_3299191": 35.1,
+    "promobit_3299186": 36.4,
+    "promobit_3299205": 37.88
   },
   "precos": {
     "divvino_168": {
@@ -896,6 +899,18 @@
     "promobit_3298218": {
       "min": 37.39,
       "ult": 37.39
+    },
+    "promobit_3299191": {
+      "min": 35.1,
+      "ult": 35.1
+    },
+    "promobit_3299186": {
+      "min": 36.4,
+      "ult": 36.4
+    },
+    "promobit_3299205": {
+      "min": 37.88,
+      "ult": 37.88
     }
   },
   "criterios": "2"
