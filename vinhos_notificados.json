@@ -75,7 +75,7 @@
     "divvino_3154": 49.9,
     "promobit_3220346": 39.97,
     "divvino_2203": 39.96,
-    "decanter_1394": 117.0,
+    "decanter_1394": 58.5,
     "promobit_3223716": 89.0,
     "promobit_3223003": 49.9,
     "decanter_2205": 78.0,
@@ -218,7 +218,8 @@
     "promobit_3315784": 35.0,
     "promobit_3316357": 36.0,
     "promobit_3313957": 42.12,
-    "divvino_1435": 37.9
+    "divvino_1435": 37.9,
+    "promobit_3322592": 89.0
   },
   "precos": {
     "divvino_168": {
@@ -523,7 +524,7 @@
     },
     "decanter_1394": {
       "min": 44.46,
-      "ult": 117.0
+      "ult": 58.5
     },
     "promobit_3223716": {
       "min": 89.0,
@@ -1072,6 +1073,10 @@
     "divvino_1435": {
       "min": 37.9,
       "ult": 37.9
+    },
+    "promobit_3322592": {
+      "min": 89.0,
+      "ult": 89.0
     }
   },
   "criterios": "2"
