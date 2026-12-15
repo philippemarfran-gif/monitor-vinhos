@@ -49,7 +49,7 @@
     "grande adega_809": 44.9,
     "grande adega_341": 41.9,
     "divvino_885": 85.9,
-    "divvino_883": 99.9,
+    "divvino_883": 85.9,
     "decanter_1765": 85.0,
     "decanter_1685": 85.0,
     "decanter_2067": 118.0,
@@ -341,7 +341,7 @@
     },
     "divvino_883": {
       "min": 39.96,
-      "ult": 99.9
+      "ult": 85.9
     },
     "divvino_2282": {
       "min": 34.95,
