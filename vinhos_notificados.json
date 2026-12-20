@@ -6,7 +6,10 @@
     "divvino_592",
     "divvino_3672",
     "divvino_133",
-    "promobit_3307864"
+    "promobit_3307864",
+    "mercado livre_1183202d2c53d048",
+    "mercado livre_112196d52e81fc07",
+    "mercado livre_24429c7fad65e3ca"
   ],
   "analisados": {
     "grande adega_1442": 112.9,
@@ -229,7 +232,43 @@
     "promobit_3333442": 49.0,
     "promobit_3333716": 49.98,
     "promobit_3330561": 46.93,
-    "divvino_3429": 99.9
+    "divvino_3429": 99.9,
+    "mercado livre_1183202d2c53d048": 94.04,
+    "mercado livre_112196d52e81fc07": 90.0,
+    "mercado livre_24429c7fad65e3ca": 65.5,
+    "mercado livre_78b2dd51af55448f": 38.69,
+    "mercado livre_205260fcde64697e": 38.0,
+    "mercado livre_9c3ce43bf282035a": 35.55,
+    "mercado livre_6c99b89df31c0e7b": 96.49,
+    "mercado livre_f2d3ce99d7adf507": 65.2,
+    "mercado livre_606aafa25d8dcb8f": 64.93,
+    "mercado livre_5b739aee44e8fd85": 62.99,
+    "mercado livre_12efc8e4ebcdd0fe": 56.4,
+    "mercado livre_288c496313730d2c": 48.99,
+    "mercado livre_e183fc1a2742d1c9": 48.99,
+    "mercado livre_7c1f1979b4c78a1c": 48.4,
+    "mercado livre_7c8b2fc49a3d40e6": 48.4,
+    "mercado livre_e1508e0c59337d76": 48.29,
+    "mercado livre_51378595ea58589c": 45.79,
+    "mercado livre_1077a4c96d1c4f01": 40.44,
+    "mercado livre_ae69d41243373f5c": 39.9,
+    "mercado livre_3fcdc82296e21dbe": 39.82,
+    "mercado livre_d18a3bf879f569b3": 39.29,
+    "mercado livre_cf742c9efa1f4e28": 39.29,
+    "mercado livre_16c2f963a202d4d5": 38.9,
+    "mercado livre_6a49365683090d60": 38.42,
+    "mercado livre_4c5965d87ccd66f8": 109.0,
+    "mercado livre_8779a1c6d90ee0f0": 99.9,
+    "mercado livre_3054336bab024c14": 99.0,
+    "mercado livre_b95f9840feafab18": 91.6,
+    "mercado livre_c1e8766f7083e879": 70.56,
+    "mercado livre_5dab8520f5049b7d": 58.1,
+    "mercado livre_30e167057928b09f": 51.9,
+    "mercado livre_b8b8fb4fc8a4eb62": 44.9,
+    "mercado livre_72a411e53a362056": 44.72,
+    "mercado livre_39b34b3d31122a67": 43.9,
+    "mercado livre_d26d92a8ee395368": 40.51,
+    "mercado livre_90432925fbef8a4d": 35.99
   },
   "precos": {
     "divvino_168": {
@@ -1127,6 +1166,150 @@
     "divvino_3429": {
       "min": 99.9,
       "ult": 99.9
+    },
+    "mercado livre_1183202d2c53d048": {
+      "min": 94.04,
+      "ult": 94.04
+    },
+    "mercado livre_112196d52e81fc07": {
+      "min": 90.0,
+      "ult": 90.0
+    },
+    "mercado livre_24429c7fad65e3ca": {
+      "min": 65.5,
+      "ult": 65.5
+    },
+    "mercado livre_78b2dd51af55448f": {
+      "min": 38.69,
+      "ult": 38.69
+    },
+    "mercado livre_205260fcde64697e": {
+      "min": 38.0,
+      "ult": 38.0
+    },
+    "mercado livre_9c3ce43bf282035a": {
+      "min": 35.55,
+      "ult": 35.55
+    },
+    "mercado livre_6c99b89df31c0e7b": {
+      "min": 96.49,
+      "ult": 96.49
+    },
+    "mercado livre_f2d3ce99d7adf507": {
+      "min": 65.2,
+      "ult": 65.2
+    },
+    "mercado livre_606aafa25d8dcb8f": {
+      "min": 64.93,
+      "ult": 64.93
+    },
+    "mercado livre_5b739aee44e8fd85": {
+      "min": 62.99,
+      "ult": 62.99
+    },
+    "mercado livre_12efc8e4ebcdd0fe": {
+      "min": 56.4,
+      "ult": 56.4
+    },
+    "mercado livre_288c496313730d2c": {
+      "min": 48.99,
+      "ult": 48.99
+    },
+    "mercado livre_e183fc1a2742d1c9": {
+      "min": 48.99,
+      "ult": 48.99
+    },
+    "mercado livre_7c1f1979b4c78a1c": {
+      "min": 48.4,
+      "ult": 48.4
+    },
+    "mercado livre_7c8b2fc49a3d40e6": {
+      "min": 48.4,
+      "ult": 48.4
+    },
+    "mercado livre_e1508e0c59337d76": {
+      "min": 48.29,
+      "ult": 48.29
+    },
+    "mercado livre_51378595ea58589c": {
+      "min": 45.79,
+      "ult": 45.79
+    },
+    "mercado livre_1077a4c96d1c4f01": {
+      "min": 40.44,
+      "ult": 40.44
+    },
+    "mercado livre_ae69d41243373f5c": {
+      "min": 39.9,
+      "ult": 39.9
+    },
+    "mercado livre_3fcdc82296e21dbe": {
+      "min": 39.82,
+      "ult": 39.82
+    },
+    "mercado livre_d18a3bf879f569b3": {
+      "min": 39.29,
+      "ult": 39.29
+    },
+    "mercado livre_cf742c9efa1f4e28": {
+      "min": 39.29,
+      "ult": 39.29
+    },
+    "mercado livre_16c2f963a202d4d5": {
+      "min": 38.9,
+      "ult": 38.9
+    },
+    "mercado livre_6a49365683090d60": {
+      "min": 38.42,
+      "ult": 38.42
+    },
+    "mercado livre_4c5965d87ccd66f8": {
+      "min": 109.0,
+      "ult": 109.0
+    },
+    "mercado livre_8779a1c6d90ee0f0": {
+      "min": 99.9,
+      "ult": 99.9
+    },
+    "mercado livre_3054336bab024c14": {
+      "min": 99.0,
+      "ult": 99.0
+    },
+    "mercado livre_b95f9840feafab18": {
+      "min": 91.6,
+      "ult": 91.6
+    },
+    "mercado livre_c1e8766f7083e879": {
+      "min": 70.56,
+      "ult": 70.56
+    },
+    "mercado livre_5dab8520f5049b7d": {
+      "min": 58.1,
+      "ult": 58.1
+    },
+    "mercado livre_30e167057928b09f": {
+      "min": 51.9,
+      "ult": 51.9
+    },
+    "mercado livre_b8b8fb4fc8a4eb62": {
+      "min": 44.9,
+      "ult": 44.9
+    },
+    "mercado livre_72a411e53a362056": {
+      "min": 44.72,
+      "ult": 44.72
+    },
+    "mercado livre_39b34b3d31122a67": {
+      "min": 43.9,
+      "ult": 43.9
+    },
+    "mercado livre_d26d92a8ee395368": {
+      "min": 40.51,
+      "ult": 40.51
+    },
+    "mercado livre_90432925fbef8a4d": {
+      "min": 35.99,
+      "ult": 35.99
     }
   },
   "criterios": "2"
