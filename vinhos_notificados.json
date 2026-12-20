@@ -268,7 +268,9 @@
     "mercado livre_72a411e53a362056": 44.72,
     "mercado livre_39b34b3d31122a67": 43.9,
     "mercado livre_d26d92a8ee395368": 40.51,
-    "mercado livre_90432925fbef8a4d": 35.99
+    "mercado livre_90432925fbef8a4d": 35.99,
+    "decanter_993": 99.0,
+    "decanter_1716": 99.9
   },
   "precos": {
     "divvino_168": {
@@ -1310,6 +1312,14 @@
     "mercado livre_90432925fbef8a4d": {
       "min": 35.99,
       "ult": 35.99
+    },
+    "decanter_993": {
+      "min": 99.0,
+      "ult": 99.0
+    },
+    "decanter_1716": {
+      "min": 99.9,
+      "ult": 99.9
     }
   },
   "criterios": "2"
