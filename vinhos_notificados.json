@@ -270,7 +270,9 @@
     "mercado livre_d26d92a8ee395368": 40.51,
     "mercado livre_90432925fbef8a4d": 35.99,
     "decanter_993": 99.0,
-    "decanter_1716": 99.9
+    "decanter_1716": 99.9,
+    "evino_1ff2896a498b9d99": 99.9,
+    "evino_6d2357fbf9d1da29": 99.9
   },
   "precos": {
     "divvino_168": {
@@ -1318,6 +1320,14 @@
       "ult": 99.0
     },
     "decanter_1716": {
+      "min": 99.9,
+      "ult": 99.9
+    },
+    "evino_1ff2896a498b9d99": {
+      "min": 99.9,
+      "ult": 99.9
+    },
+    "evino_6d2357fbf9d1da29": {
       "min": 99.9,
       "ult": 99.9
     }
