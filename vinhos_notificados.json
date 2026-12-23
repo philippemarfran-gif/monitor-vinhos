@@ -272,7 +272,8 @@
     "decanter_993": 99.0,
     "decanter_1716": 99.9,
     "evino_1ff2896a498b9d99": 99.9,
-    "evino_6d2357fbf9d1da29": 99.9
+    "evino_6d2357fbf9d1da29": 99.9,
+    "grande adega_1080": 59.9
   },
   "precos": {
     "divvino_168": {
@@ -1330,6 +1331,10 @@
     "evino_6d2357fbf9d1da29": {
       "min": 99.9,
       "ult": 99.9
+    },
+    "grande adega_1080": {
+      "min": 59.9,
+      "ult": 59.9
     }
   },
   "criterios": "2"
